@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Instala o Muere — ULTRA MODE</title>
+<style>
+/* ==========================================================
+   🎮 MODO ULTRA GAMER — EFECTOS, ANIMACIONES
+   ========================================================== */
+:root{
+  --accent:#00ffd5;
+  --accent2:#009dff;
+  --danger:#ff4e4e;
+  --text:#e6faff;
+}
+*{box-sizing:border-box;user-select:none}
+body{
+  margin:0;
+  background:#02080f;
+  font-family:'Segoe UI',sans-serif;
+  color:var(--text);
+
+  /* ✅ Scroll activado */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 🔥 FONDO ANIMADO */
+.bg-animation{
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:url('https://i.imgur.com/6M1Z42V.jpeg') center/cover;
+  filter:brightness(.45);
+  animation:moveBg 18s infinite alternate;
+  z-index:-1;
+}
+@keyframes moveBg{from{transform:scale(1)}to{transform:scale(1.2)}}
+
+/* 🌟 PARTÍCULAS */
+#particles{
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  pointer-events:none;
+  z-index:-1;
+}
+
+/* PANEL PRINCIPAL */
+.main-box{
+  position:relative;
+  margin:50px auto;
+  width:90%;max-width:1100px;
+  background:rgba(0,0,0,0.6);
+  border-radius:15px;
+  padding:25px;
+  box-shadow:0 0 40px rgba(0,255,255,.4);
+  backdrop-filter:blur(8px);
+  animation:fadeIn 1s;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.title{
+  font-size:32px;font-weight:800;text-align:center;
+  text-shadow:0 0 15px var(--accent);
+}
+.subtitle{text-align:center;color:#bfeeff;margin-bottom:15px}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:20px;margin-top:20px
+}
+.column{
+  background:rgba(255,255,255,0.05);
+  padding:15px;border-radius:10px
+}
+
+.order-item{
+  padding:12px;margin-bottom:10px;border-radius:8px;
+  background:linear-gradient(90deg,#032e36,#074a57);
+  border-left:5px solid var(--accent);
+  cursor:grab;font-weight:600;
+  transition:.2s;
+}
+.order-item:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 12px var(--accent)
+}
+
+.drop-slot{
+  background:rgba(255,255,255,0.03);
+  border:2px dashed var(--accent);
+  padding:15px;height:70px;margin-bottom:12px;font-size:18px;
+  border-radius:10px;text-align:center;
+  transition:.2s;
+}
+.drop-slot.drag-over{
+  background:rgba(0,255,255,0.1);
+  border-color:var(--accent2)
+}
+
+.timer{
+  text-align:center;font-size:32px;font-weight:800;
+  color:var(--danger);text-shadow:0 0 10px #ff0000;
+}
+
+.btn{
+  width:100%;padding:12px;margin-top:10px;
+  background:var(--accent);
+  color:#002a22;font-weight:700;font-size:18px;
+  border-radius:8px;border:0;
+  cursor:pointer;transition:.2s;
+}
+.btn:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 12px var(--accent)
+}
+.btn:disabled{opacity:.4}
+
+/* === ESTILO PARA EL BOTÓN DE REGRESO === */
+.back-btn {
+  background: var(--danger);
+  color: #fff;
+  margin-top: 20px; 
+}
+.back-btn:hover {
+  background: #c0392b; /* Rojo más oscuro */
+  box-shadow: 0 0 12px var(--danger);
+  transform:scale(1.03); 
+}
+/* ======================================= */
+
+.result{
+  margin-top:15px;padding:15px;border-radius:10px;
+  text-align:center;font-size:20px;font-weight:700;
+  display:none
+}
+.success{
+  color:#00ff99;background:rgba(0,255,153,0.15);
+  border:1px solid #00ff99
+}
+.failure{
+  color:#ff6b6b;background:rgba(255,50,50,0.15);
+  border:1px solid red
+}
+
+/* EXPLOSION FINAL */
+#explosion{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:350px;display:none;z-index:9999
+}
+</style>
+</head>
+<body>
+
+<div class="bg-animation"></div>
+<canvas id="particles"></canvas>
+
+<img id="explosion" src="https://i.imgur.com/tKX0G9U.gif">
+
+<div class="main-box">
+  <div class="title">🔥 INSTALA O MUERE — ULTRA MODE 🔥</div>
+  <div class="subtitle">Ordena los pasos antes de que el servidor EXPLOTE 💥</div>
+  <div class="timer">⏳ <span id="time">140</span>s</div>
+
+  <div class="grid">
+    <div class="column">
+      <h3>Pasos disponibles</h3>
+      <div id="pool"></div>
+    </div>
+    <div class="column">
+      <h3>Orden correcto</h3>
+      <div id="slots"></div>
+    </div>
+    <div class="column">
+      <h3>Control</h3>
+      <button id="start" class="btn">INICIAR</button>
+      <button id="check" class="btn" disabled>VERIFICAR</button>
+      
+      <button id="backBtn" class="btn back-btn" onclick="goBack()">← REGRESAR AL PORTAFOLIO</button> 
+      
+      <button id="reset" class="btn">REINICIAR</button>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === FUNCIÓN CLAVE PARA REGRESAR (CIERRA LA PESTAÑA) ===
+function goBack() {
+    // Cierra la pestaña actual del juego. La pestaña principal de su portafolio 
+    // debe permanecer abierta gracias al atributo target="_blank" que usamos en ella.
+    window.close();
+}
+// ======================================================
+
+// PASOS COMPLETOS
+const steps=[
+  {id:'bios',text:'Configurar BIOS/UEFI y arranque USB'},
+  {id:'secure',text:'Desactivar Secure Boot si es necesario'},
+  {id:'bootmode',text:'Cambiar modo de arranque: Legacy / UEFI'},
+  {id:'usbsel',text:'Seleccionar unidad USB booteable'},
+  {id:'part',text:'Particionar disco y elegir idioma'},
+  {id:'format',text:'Formatear partición del sistema'},
+  {id:'copy',text:'Copiado automático de archivos'},
+  {id:'expand',text:'Expandir archivos del sistema'},
+  {id:'reboot',text:'Reiniciar para continuar instalación'},
+  {id:'user',text:'Crear usuario y región'},
+  {id:'privacy',text:'Configurar privacidad y permisos'},
+  {id:'drivers',text:'Instalar drivers y apps'},
+  {id:'update',text:'Buscar actualizaciones del sistema'},
+  {id:'final',text:'Configuración final y optimización'}
+];
+
+// ORDEN CORRECTO
+const correct=['bios','part','copy','user','drivers'];
+
+let started=false,time=140,timer=null;
+
+const t=document.getElementById('time');
+const pool=document.getElementById('pool');
+const slots=document.getElementById('slots');
+const res=document.getElementById('result');
+const explosion=document.getElementById('explosion');
+
+function init(){
+  started=false;
+  time=140;
+  t.innerText=time;
+  res.style.display='none';
+
+  pool.innerHTML='';
+  slots.innerHTML='';
+
+  // Generar pasos
+  steps.sort(()=>Math.random()-0.5).forEach(s=>{
+    let d=document.createElement('div');
+    d.className='order-item';
+    d.innerText=s.text;
+    d.draggable=true;
+    d.dataset.id=s.id;
+    d.ondragstart=e=>{
+      if(!started){e.preventDefault();return;}
+      e.dataTransfer.setData('id',s.id);
+    };
+    pool.appendChild(d);
+  });
+
+  // Crear slots
+  for(let i=0;i<steps.length;i++){
+    let sl=document.createElement('div');
+    sl.className='drop-slot';
+    sl.dataset.index=i;
+
+    sl.ondragover=e=>{
+      e.preventDefault();
+      sl.classList.add('drag-over');
+    };
+    sl.ondragleave=()=>{
+      sl.classList.remove('drag-over');
+    };
+    sl.ondrop=e=>{
+      e.preventDefault();
+      sl.classList.remove('drag-over');
+      let id=e.dataTransfer.getData('id');
+      let el=document.querySelector('.order-item[data-id="'+id+'"]');
+      sl.innerHTML='';
+      sl.appendChild(el);
+    };
+    slots.appendChild(sl);
+  }
+
+  document.getElementById('check').disabled=true;
+}
+init();
+
+function start(){
+  if(started) return;
+  started=true;
+  document.getElementById('check').disabled=false;
+
+  timer=setInterval(()=>{
+    time--;
+    t.innerText=time;
+    if(time<=0){
+      fail("💥 El servidor explotó por exceso de calor");
+    }
+  },1000);
+}
+
+function check(){
+  if(!started) return;
+
+  let chosen=[...document.querySelectorAll('.drop-slot')].map(s=>{
+    return s.firstChild ? s.firstChild.dataset.id : null;
+  });
+
+  if(chosen.includes(null)){
+    return fail("⚠️ Te faltan pasos, el servidor se recalienta");
+  }
+
+  let score=0;
+  for(let i=0;i<correct.length;i++){
+    if(chosen[i]===correct[i]) score++;
+  }
+
+  if(score===correct.length){
+    success("🔥 INSTALACIÓN PERFECTA — ¡SALVASTE EL SISTEMA!");
+  } else {
+    fail("❌ Orden incorrecto • Aciertos: "+score+"/"+correct.length);
+  }
+}
+
+function success(msg){
+  clearInterval(timer);
+  res.className="result success";
+  res.innerHTML=msg;
+  res.style.display='block';
+  started=false;
+}
+
+function fail(msg){
+  clearInterval(timer);
+  explosion.style.display='block';
+  setTimeout(()=>{explosion.style.display='none';},1300);
+  res.className="result failure";
+  res.innerHTML=msg;
+  res.style.display='block';
+  started=false;
+}
+
+document.getElementById('start').onclick=start;
+document.getElementById('check').onclick=check;
+document.getElementById('reset').onclick=init;
+
+/* =====================================================
+   PARTÍCULAS ANIMADAS
+===================================================== */
+const c=document.getElementById('particles');
+const ctx=c.getContext('2d');
+c.width=innerWidth;
+c.height=innerHeight;
+
+let particles=[];
+for(let i=0;i<80;i++){
+ particles.push({
+   x:Math.random()*c.width,
+   y:Math.random()*c.height,
+   r:Math.random()*2+1,
+   dx:(Math.random()-.5)*.8,
+   dy:(Math.random()-.5)*.8
+ });
+}
+
+function animate(){
+ ctx.clearRect(0,0,c.width,c.height);
+ particles.forEach(p=>{
+  ctx.beginPath();
+  ctx.fillStyle='rgba(0,255,255,0.5)';
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fill();
+
+  p.x+=p.dx;
+  p.y+=p.dy;
+
+  if(p.x<0||p.x>c.width) p.dx*=-1;
+  if(p.y<0||p.y>c.height) p.dy*=-1;
+ });
+
+ requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

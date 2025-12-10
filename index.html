@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RESUMEN 3 TRIMESTRE - INFRAESTRUCTURA TIC</title>
+    <style>
+        /* ==================== VARIABLES Y ESTILOS BASE (MODO OSCURO MODERNO - AQUA) ==================== */
+        :root {
+            --bg-dark: #2C3E50;       
+            --bg-window: #34495E;     
+            --text-primary: #ECF0F1;  
+            --highlight-cyan: #1ABC9C; 
+            --highlight-magenta: #3498DB; 
+            --accent-green: #2ECC71;  
+            --shadow-color: rgba(0, 0, 0, 0.6); 
+            --border-color: #4A6C88;  
+            --header-bg: #3B546F;     
+        }
+        /* AJUSTES PARA PANTALLA COMPLETA 100% x 100% */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+        body {
+            background-color: var(--bg-dark); 
+            color: var(--text-primary); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        /* Contenedor principal del "Escritorio" (Inicialmente oculto) */
+        .desktop-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: none; /* OCULTO POR DEFECTO */
+        }
+        
+        /* ==================== PANTALLA DE LOGIN (MEJORADA Y LLAMATIVA) ==================== */
+        #login-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1A2530 0%, #0D141C 100%); /* Degradado oscuro profundo */
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: opacity 1s ease-in-out;
+        }
+        /* Efecto de patrón tecnológico en el fondo */
+        #login-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Esta es una imagen de fondo de un circuito o grid, puede reemplazarla con su propia imagen */
+            background: url('https://i.imgur.com/k9b6N8n.png') repeat;
+            opacity: 0.08; /* Muy sutil */
+            z-index: 10;
+        }
+        
+        .login-box {
+            position: relative;
+            z-index: 20; /* Asegura que la caja esté sobre el patrón de fondo */
+            padding: 50px 40px; 
+            width: 350px; /* Ancho fijo para mejor apariencia */
+            background-color: rgba(40, 52, 65, 0.85); /* Fondo semitransparente */
+            backdrop-filter: blur(8px); /* Efecto cristal esmerilado (frosted glass) */
+            border: 2px solid var(--highlight-cyan); 
+            box-shadow: 0 0 30px var(--highlight-cyan), inset 0 0 10px rgba(26, 188, 156, 0.5); /* Sombra de neón */
+            border-radius: 12px; 
+            /* Animación de Neón Pulsante */
+            animation: pulseBorder 1.5s infinite alternate ease-in-out; 
+        }
+        /* Definición de la animación de pulso */
+        @keyframes pulseBorder {
+            from { 
+                border-color: var(--highlight-cyan); 
+                box-shadow: 0 0 35px var(--highlight-cyan), inset 0 0 10px rgba(26, 188, 156, 0.5); 
+            }
+            to { 
+                border-color: var(--highlight-magenta); 
+                box-shadow: 0 0 35px var(--highlight-magenta), inset 0 0 10px rgba(52, 152, 219, 0.5); 
+            }
+        }
+        
+        .login-icon {
+            font-size: 3.5em; /* Icono grande */
+            color: var(--highlight-magenta);
+            margin-bottom: 10px;
+            line-height: 1;
+            text-shadow: 0 0 10px var(--highlight-magenta);
+        }
+        
+        .login-box h1 {
+            color: var(--text-primary);
+            text-shadow: 0 0 10px var(--highlight-cyan); /* Glow en el título */
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .login-box input[type="text"], .login-box input[type="password"] {
+            width: 100%;
+            padding: 14px; /* Más grande */
+            margin: 12px 0;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            background-color: var(--header-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+        
+        /* Efecto al enfocar los inputs */
+        .login-box input:focus {
+            outline: none;
+            border: 2px solid var(--highlight-cyan);
+            box-shadow: 0 0 8px var(--highlight-cyan);
+            background-color: #3B546F;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background-color: var(--highlight-cyan);
+            color: var(--bg-dark);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.4);
+        }
+        .login-box button:hover {
+            background-color: var(--highlight-magenta); /* Cambio dramático al pasar el ratón */
+            box-shadow: 0 6px 25px rgba(52, 152, 219, 0.6);
+            transform: translateY(-2px); /* Pequeño levantamiento */
+        }
+        
+        .login-message {
+            color: #E74C3C; 
+            margin-top: 15px;
+            font-size: 1em;
+            font-weight: bold;
+            text-shadow: 0 0 5px #E74C3C; /* Glow en el mensaje de error */
+        }
+        /* ==================== FIN PANTALLA DE LOGIN ==================== */
+
+        /* ==================== BARRA LATERAL ==================== */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-window);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 15px;
+            box-shadow: 1px 0 5px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            overflow-y: auto;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .sidebar h2 {
+            color: var(--highlight-cyan); 
+            text-shadow: none;
+            border-bottom: 2px solid var(--highlight-magenta); 
+            padding-bottom: 10px; 
+            margin-bottom: 20px;
+            font-size: 1.6em;
+        }
+        .sidebar > div {
+            color: var(--highlight-cyan);
+            font-size: 0.9em;
+            margin-bottom: 30px; 
+            padding: 0 5px;
+            border-bottom: 1px solid var(--border-color); 
+            padding-bottom: 10px;
+        }
+        .sidebar h3 {
+            color: var(--text-primary);
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+            margin-top: 30px;
+            font-size: 1.2em;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar ul li a.open-window {
+            display: block;
+            padding: 14px 10px; 
+            margin: 4px 0;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: background-color 0.2s, color 0.2s, border-left 0.2s;
+            font-size: 1em;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+        }
+        .sidebar ul li a.open-window:hover {
+            background-color: var(--header-bg);
+            color: var(--highlight-cyan); 
+            border-left: 5px solid var(--highlight-cyan); 
+            font-weight: bold;
+        }
+        /* ==================== VENTANAS FLOTANTES ==================== */
+        .window {
+            position: absolute;
+            background-color: var(--bg-window);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 25px var(--shadow-color);
+            width: 700px;
+            min-height: 300px;
+            max-height: 85vh;
+            z-index: 10;
+            display: none;
+            resize: both;
+            overflow: auto;
+            border-radius: 8px;
+            backdrop-filter: blur(3px);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .window.active {
+            z-index: 100;
+            border: 1px solid var(--highlight-cyan); 
+        }
+        .window-header {
+            background-color: var(--header-bg);
+            color: var(--text-primary);
+            padding: 10px 15px;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1em;
+            border-bottom: 1px solid var(--border-color);
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        .window-title {
+            color: var(--highlight-cyan); 
+        }
+        .window-close {
+            background: #E74C3C; 
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .window-close:hover {
+            background: #C0392B;
+        }
+        .window-content {
+            padding: 20px;
+            overflow-y: auto;
+            color: var(--text-primary);
+        }
+        /* ESTILO PARA CONTENIDO EDITABLE (Administrador) */
+        [contentEditable="true"] {
+            border: 1px dashed var(--accent-green);
+            padding: 10px;
+            margin: -10px;
+            min-height: 100px; /* Asegura un área visible para editar */
+        }
+        /* MEJORA: Aumentar espaciado de párrafos para legibilidad */
+        .window-content p {
+            margin-bottom: 20px;
+            line-height: 1.6; 
+        }
+        .window-content h3 {
+            color: var(--highlight-magenta); 
+            border-bottom: 2px solid var(--highlight-cyan); 
+            padding-bottom: 5px;
+            margin-bottom: 25px; 
+            font-size: 1.5em;
+            font-weight: 500;
+        }
+        /* Estilo para los enlaces de archivos (botones virtuales) */
+        .file-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: bold;
+            display: block;
+            margin-top: 15px; 
+            padding: 10px 10px; 
+            background-color: #4A6C88; 
+            border-left: 3px solid var(--highlight-cyan); 
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 0.9em;
+        }
+        .file-link::before {
+            content: '=> ';
+            color: var(--highlight-magenta); 
+            font-weight: normal;
+        }
+        .file-link:hover {
+            color: white;
+            background-color: #557A95;
+            padding-left: 20px;
+            box-shadow: 0 0 5px rgba(26, 188, 156, 0.5); 
+        }
+        /* Estilos específicos para la ventana de INICIO (Resumen) */
+        #window-inicio {
+            width: 800px;
+            height: 550px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+        /* Ocultar todas las ventanas excepto INICIO al inicio */
+        .window {
+            display: none;
+        }
+        #log-list li {
+            padding: 8px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        #log-list li:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="login-icon">
+                <span style="font-size: 1.2em;">🔐</span>
+            </div>
+            <h1>ACCESO AL PORTAFOLIO</h1>
+            <input type="text" id="username" placeholder="Usuario (Ej: admin o usuario)" required>
+            <input type="password" id="password" placeholder="Contraseña (Ej: 1234 o 0000)" required>
+            <button onclick="handleLogin()">INICIAR SESIÓN</button>
+            <div id="login-message" class="login-message"></div>
+        </div>
+    </div>
+
+    <div class="desktop-container" id="desktop-container">
+        <nav class="sidebar">
+            <h2>PORTAFOLIO TÉCNICO</h2>
+            <div style="color: var(--highlight-cyan); font-size: 0.9em; margin-bottom: 30px; padding: 0 5px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                Aprendiz: Jannin Astrid Pedraza A. | Ficha: 3171189
+            </div>
+            <h3>Menú de Trabajos</h3>
+            <ul>
+                <li><a href="#" class="open-window" data-window-id="window-inicio">  🏠   INICIO / RESUMEN 3° TRIMESTRE</a></li>
+            </ul>
+            <h3>Módulos de Instalación   🖥  ️</h3>
+            <ul>
+                <li><a href="#" class="open-window" data-window-id="window-winxp">  🟢   Windows XP</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-win7">  🟦   Windows 7</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-win8">  🟣   Windows 8</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-win10">  🔷   Windows 10</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-win11">  🆕   Windows 11</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-ubuntu">  🐧   UBUNTU (Linux)</a></li>
+            </ul>
+            <h3>Módulos Teóricos y Prácticos   📝  </h3>
+            <ul>
+                <li><a href="#" class="open-window" data-window-id="window-fundamentos">  📚   Historia, Leyes y Software</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-requisitos_ventoy">  💾   Preparación Ventoy y Requisitos</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-diagnostico">  🧪   Taller de Diagnóstico</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-mesa_servicio">  📞   Mesa Servicio</a></li>
+                <li><a href="#" class="open-window" data-window-id="Juegos">  🎮 Juegos</a></li>
+                <li><a href="#" class="open-window" data-window-id="window-logs" id="logs-link" style="display: none;">  🔒   Registro de Accesos</a></li>
+            </ul>
+        </nav>
+
+        <div id="window-inicio" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; RUN INICIO.EXE</span>
+                <button class="window-close" data-window-id="window-inicio">X</button>
+            </div>
+            <div class="window-content">
+                <h3>SISTEMAS OPERATIVOS: INFRAESTRUCTURA TIC</h3>
+                <p class="intro-text">
+                    RESUMEN 3° TRIMESTRE
+                </p>
+                <p>Este portafolio compila las evidencias prácticas y teóricas adquiridas en el módulo de Infraestructura en las TIC.
+                    El objetivo principal fue dominar el ciclo completo de vida de los sistemas operativos, desde la preparación del medio de instalación hasta la post-configuración, licenciamiento y mantenimiento.</p>
+                <p>
+                    Actividades Realizadas:
+                    <ol>
+                        En la práctica de instalación se incluyó el particionado avanzado de discos duros, gestionando particiones principales
+                        y extendidas, y utilizando sistemas de archivos como NTFS para Windows y ext4 para Ubuntu.
+                        Una vez instalados los sistemas, se llevó a cabo la
+                        post-configuración, que incluyó la instalación de controladores (utilizando herramientas como Driver Pack), software esencial (como Office, WinRAR y Adobe)
+                        y la activación de las licencias de Windows y Office mediante comandos de PowerShell específicos.
+                    </ol>
+                </p>
+                <P>
+                    Módulos de Fundamentos y Mantenimiento
+                    Adicionalmente, se cubrieron módulos teóricos y de diagnóstico cruciales. Se estudió la historia y evolución de los Sistemas Operativos, así como la
+                    clasificación de software por función y los tipos de sistemas de archivos.
+                    El portafolio también aborda el marco legal colombiano relevante para la
+                    tecnología, específicamente la Ley 1273 de 2009 (delitos informáticos) y la Ley 1581 de 2012 (protección de datos).
+                </P>
+                <P>
+                    Finalmente, se documentó un Taller de Diagnóstico que enseñó a consultar información del sistema (drivers, propiedades, tipo de sistema) con
+                    herramientas de Windows, a gestionar el disco duro (particionar y desfragmentar) y a verificar la autenticidad de las licencias de Windows y Office.
+                    Todo esto se complementó con el estudio del rol de la Mesa de Servicio como punto central para la gestión de incidentes y requerimientos de soporte
+                    técnico en una organización.
+                </P>
+                <div style="text-align: center;">
+                    <img src="https://ecdisis.com/wp-content/uploads/2020/12/las-Tic4-1024x819.png"
+                        alt="Escritorio" width="400">
+                </div>
+                <p class="intro-text" style="font-size: 1em; color: var(--highlight-cyan);">
+                    HAGA CLIC EN CUALQUIER MÓDULO PARA ABRIR SU VENTANA.
+                </p>
+            </div>
+        </div>
+        <div id="window-fundamentos" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; VIEW MÓDULO_LEYES_SOFTWARE.DOCX</span>
+                <button class="window-close" data-window-id="window-fundamentos">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  📚   MÓDULO: HISTORIA, LEYES Y TIPOS DE SOFTWARE</h3>
+                <p><strong>Historia y Evolución de los Sistemas Operativos:</strong> La evolución de los Sistemas Operativos (SO) ha sido fundamental para hacer las computadoras más accesibles y eficientes.
+                    Sus principales ventajas son la facilidad de uso gracias a las interfaces gráficas, el aprovechamiento eficiente de los recursos, el ahorro económico al consolidar tareas, y una mayor seguridad.</p>
+                <div style="text-align: center; margin: 20px 0;">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjaB1Jqjg_sA0b35lR00qB5VCpf6LCBcxl1SyFyHuUeigUfF-D8tHrG-SCSqKqk_4DW1zNfzD7JhI1m8AJBqm_Lzw87BNO_3LBnCQ_PYGGhCUiT6oPJ7JIWH8IadTxiLoWN3kRRrqf6jhA/s1600/concepto+soft.jpg"
+                        alt="Representación del concepto de software y hardware" width="400">
+                </div>
+                <h4>Clasificación de SO por Propósito:</h4>
+                <ul>
+                    <li><strong>Propósito General:</strong> Usados en PC y laptops (Windows, macOS, Linux).</li>
+                    <li><strong>Móviles:</strong> Optimizados para dispositivos táctiles (Android, iOS).</li>
+                    <li><strong>Otros Tipos:</strong> Incluyen SO de Red (Windows Server), de Tiempo Real (RTOS) y Embebidos (en routers o cámaras).</li>
+                </ul>
+                <h4>Leyes de Seguridad en Colombia:</h4>
+                <ul>
+                    <li>La norma clave contra delitos informáticos es la <strong>Ley 1273 de 2009</strong>.</li>
+                    <li>Se complementa con la <strong>Ley 1581 de 2012</strong> (Ley de Habeas Data), que protege la información personal.</li>
+                </ul>
+                <h4>Tipos de Software por Función:</h4>
+                <ul>
+                    <li><strong>Software de Sistema:</strong> Controla el hardware (ej. Windows, Linux).</li>
+                    <li><strong>Software de Aplicación:</strong> Programas para tareas de usuario (ej. Word, Excel).</li>
+                    <li><strong>Software de Programación:</strong> Herramientas para crear otros programas (ej. Python).</li>
+                    <li><strong>Software de Utilidad:</strong> Mantiene y optimiza el sistema (ej. antivirus).</li>
+                </ul>
+                <h4>Sistemas de Archivos:</h4>
+                <ul>
+                    <li><strong>FAT32:</strong> Compatible con muchos sistemas, pero tiene un límite de 4 GB por archivo.</li>
+                    <li><strong>NTFS:</strong> Usado en Windows, permite manejar archivos de gran tamaño y ofrece alta seguridad (permisos y cifrado).</li>
+                    <li><strong>exFAT:</strong> Versión mejorada de FAT32, ideal para memorias externas porque soporta archivos de más de 4 GB.</li>
+                </ul>
+                <a href="2 Historia y evolución de los sistemas operativos..docx" class="file-link" download>2 Historia y evolución de los sistemas operativos..docx</a>
+                <a href="guia de trabajo.docx" class="file-link" download>guia de trabajo.docx</a>
+            </div>
+        </div>
+        <div id="window-requisitos_ventoy" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; EXEC VENTOY_PREP.BAT</span>
+                <button class="window-close" data-window-id="window-requisitos_ventoy">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  💾   MÓDULO: PREPARACIÓN VENTOY Y REQUISITOS TÉCNICOS</h3>
+                <p>Para preparar Ventoy, primero se descarga la aplicación oficial y se guarda en una carpeta del equipo.
+                    Luego, se accede a la carpeta y se ejecuta el archivo principal del programa.
+                    Una vez abierto, Ventoy muestra una ventana
+                    donde se selecciona la unidad USB o disco que se utilizará para crear el arranque.
+                    Después de elegir el dispositivo, se inicia
+                    la configuración e instalación de Ventoy, proceso durante el cual el sistema puede solicitar una clave o confirmación para continuar.
+                    Una vez finalizada la instalación, Ventoy queda listo para su uso y muestra su interfaz inicial. Finalmente, dentro del dispositivo
+                    preparado se pueden copiar múltiples archivos ISO, los cuales aparecerán disponibles para arrancar directamente desde el equipo al
+                    iniciar desde la USB.</p>
+                <div style="text-align: center;">
+                    <img src="https://cdn.neowin.com/news/images/uploaded/2025/08/1755503157_ventoy.webp"
+                        alt="Escritorio oscuro de Windows 10" width="400">
+                </div>
+                <p>Los requisitos de hardware de los sistemas operativos Windows han aumentado progresivamente con cada nueva versión.
+                    Windows XP, lanzado en 2001, exigía recursos mínimos, como un procesador de 233 MHz, 64 MB de RAM y 1.5 GB de almacenamiento.
+                    Con Windows 7 (2009), las necesidades aumentaron a un procesador de 1 GHz, entre 1 y 2 GB de RAM según la arquitectura y hasta 20 GB de espacio en disco.
+                    En Windows 8 (2012), se mantuvo el procesador de 1 GHz, pero se incorporaron requisitos modernos como compatibilidad
+                    con PAE, NX y SSE2, conservando también 1–2 GB de RAM y hasta 20 GB de almacenamiento.
+                    Además, surgió la edición Windows
+                    RT para procesadores ARM.
+                    Con Windows 10 (2015), los requisitos siguieron siendo similares: procesador de 1 GHz compatible, 1–2 GB de RAM y hasta 20 GB
+                    de espacio. Sin embargo, con Windows 11 (2021) se produjeron cambios más estrictos, exigiendo procesadores modernos de 64 bits
+                    con al menos 2 núcleos, 4 GB de RAM y 64 GB de almacenamiento, marcando un salto significativo en compatibilidad y rendimiento.</p>
+                <a href="SISTEMAS OPERATIVOS/PREPARACION VENTOY.docx" download class="file-link">PREPARACION VENTOY.docx</a>
+                <a href="SISTEMAS OPERATIVOS/REQUISITOS WINDOWS.xlsx" download class="file-link">REQUISITOS WINDOWS.xlsx</a>
+            </div>
+        </div>
+        <div id="window-winxp" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; INSTALACION WINDOWS_XP</span>
+                <button class="window-close" data-window-id="window-winxp">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  🟢   TRABAJO: INSTALACIÓN DE WINDOWS XP</h3>
+                <p>El proceso comienza configurando la BIOS para arrancar desde la Unidad ATAPI CD-ROM. Durante la instalación de una copia nueva
+                    de XP, el disco se particiona en dos: Disco C (500 GB) y Disco D (454 GB).
+                    Solamente el Disco C es formateado rápidamente utilizando el sistema
+                    de archivos NTFS en esta fase inicial. Después del entorno de bienvenida, se intenta sin éxito instalar controladores con un DVD de Driver Core.
+                    Finalmente, el Disco D es formateado desde el entorno gráfico de Windows XP.</p>
+                <div style="text-align: center;">
+                    <img src="https://blogs.windows.com/wp-content/uploads/sites/9/2013/11/Windows_2D00_XP_2D00_boot_5F00_16F774D0.png"
+                        alt="Pantalla de carga de Windows XP" width="400">
+                </div>
+                <a href="SISTEMAS OPERATIVOS/XP.docx" download class="file-link">XP.docx</a>
+            </div>
+        </div>
+        <div id="window-win7" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; INSTALACION WINDOWS_7</span>
+                <button class="window-close" data-window-id="window-win7">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  🟦   TRABAJO: INSTALACIÓN DE WINDOWS 7 PRO</h3>
+                <p>La instalación arranca utilizando la herramienta Ventoy. El disco se particiona en dos unidades (aprox. 488 GB y 443 GB), instalando
+                    el sistema operativo en la partición más grande. Como parte de la configuración post-instalación, se instala Office 2007 y se comprueba su funcionamiento.
+                    Los drivers se instalan y se activan mediante el uso de Driver Pack.
+                    La activación de Windows se realiza a través de PowerShell con un código de la página
+                    "Mas Grave", y se verifica el funcionamiento de aplicaciones como Adobe Reader, Opera y WinRAR.</p>
+                <div style="text-align: center;">
+                    <img src="https://live.mrf.io/statics/i/ps/www.muylinux.com/wp-content/uploads/2019/01/windows7.jpg?width=1200&enable=upscale"
+                        alt="Escritorio de Windows 7" width="400">
+                </div>
+                <a href="SISTEMAS OPERATIVOS/WINDOWS 7.docx" download class="file-link">WINDOWS 7.docx</a>
+            </div>
+        </div>
+        <div id="window-win8" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; INSTALACION WINDOWS_8</span>
+                <button class="window-close" data-window-id="window-win8">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  🟣   TRABAJO: INSTALACIÓN DE WINDOWS 8 PRO</h3>
+                <p>Al igual que con otros sistemas modernos, se utiliza Ventoy para el arranque, específicamente en
+                    el Modo WIMBOOT. El disco se divide en dos particiones principales (aprox. 488 GB y 443 GB). Después de la
+                    instalación, se verifican las propiedades del sistema y se instalan programas básicos (WinRAR, Adobe Acrobat, Opera)
+                    y los drivers necesarios con Driver Pack. El paso final incluye la instalación de Office 2016 y la activación de Windows
+                    y Office mediante un comando específico en PowerShell (irm https://get.activated.win | iex).</p>
+                <div style="text-align: center;">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEX3HChdUX1knqGv-AmXUVh_A1fHVFvu_iTg&s"
+                        alt="Interfaz de Windows 8" width="400">
+                </div>
+                <a href="SISTEMAS OPERATIVOS/WINDOWS 8.docx" download class="file-link">WINDOWS 8.docx</a>
+            </div>
+        </div>
+        <div id="window-win10" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; INSTALACION WINDOWS_10</span>
+                <button class="window-close" data-window-id="window-win10">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  🔷   TRABAJO: INSTALACIÓN DE WINDOWS 10 PRO</h3>
+                <p>La instalación se inicia a través de Ventoy, seleccionando la ISO de Windows 10 Pro.
+                    Se eliminan las particiones existentes para crear dos nuevas unidades (aprox. 488 GB y 443 GB). Los drivers
+                    y aplicaciones se instalan utilizando un DVD de Driver Pack. Se instala Office 2016 y la activación de
+                    ambos, Windows y Office, se ejecuta a través de un script en PowerShell (referencia a "MasGrave"), seleccionando
+                    la opción correspondiente.</p>
+                <div style="text-align: center;">
+                    <img src="https://e1.pxfuel.com/desktop-wallpaper/427/434/desktop-wallpaper-dark-windows-windows-10-dark.jpg"
+                        alt="Escritorio oscuro de Windows 10" width="400">
+                </div>
+                <a href="SISTEMAS OPERATIVOS/WINDOWS 10.docx" download class="file-link">WINDOWS 10.docx</a>
+            </div>
+        </div>
+        <div id="window-win11" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; INSTALACION WINDOWS_11</span>
+                <button class="window-close" data-window-id="window-win11">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  🆕   TRABAJO: INSTALACIÓN DE WINDOWS 11 PRO</h3>
+                <p>La configuración de arranque se realiza en la BIOS/UEFI para usar Ventoy. El particionamiento del disco
+                    genera dos unidades (aprox. 448 GB y 443 GB). Durante la fase inicial, el sistema solicita una cuenta de Microsoft para continuar.
+                    Una vez completada la instalación, se instalan aplicaciones como Adobe, Opera y WinRAR.
+                    Se procede con la instalación de Office 2019, y
+                    tanto Windows como Office se activan con el comando en PowerShell (irm https://get.activated.win | iex).</p>
+                <div style="text-align: center;">
+                    <img src="https://wallpapers.com/images/hd/windows-11-black-new-logo-xjvglgx9188vfnop.jpg"
+                        alt="Logo de Windows 11 en fondo oscuro" width="400">
+                </div>
+                <a href="SISTEMAS OPERATIVOS/WINDOWS 11.docx" download class="file-link">WINDOWS 11.docx</a>
+            </div>
+        </div>
+        <div id="window-ubuntu" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; INSTALACION UBUNTU_LINUX</span>
+                <button class="window-close" data-window-id="window-ubuntu">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  🐧   TRABAJO: INSTALACIÓN DE UBUNTU (LINUX)</h3>
+                <p>La instalación se inicia tras configurar el idioma y seleccionar las opciones avanzadas de particionado.
+                    El disco de 1 TB se divide en dos unidades: una de 900 GB y la otra de 100 GB.
+                    Ambas particiones se formatean con el
+                    sistema de ficheros "ext4" transaccional. Una vez finalizada la instalación y el reinicio, se verifica el funcionamiento
+                    de una aplicación de ofimática (Excel) y se comprueban las propiedades del disco duro y del equipo.</p>
+                <div style="text-align: center;">
+                    <img src="https://cdn.shortpixel.ai/spai/q_lossy+ret_img+to_auto/linuxiac.com/wp-content/uploads/2020/06/ubuntu-linux-1024x768.jpg"
+                        alt="Escritorio oscuro de Windows 10" width="400">
+                </div>
+                <a href="SISTEMAS OPERATIVOS/UBUNTU.docx" download class="file-link">UBUNTU.docx</a>
+            </div>
+        </div>
+        <div id="window-diagnostico" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; RUN DIAGNOSTICO.MSC</span>
+                <button class="window-close" data-window-id="window-diagnostico">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  🧪   MÓDULO: TALLER DE SOFTWARE Y DIAGNÓSTICO</h3>
+                <p>El taller enseña a consultar información básica del sistema y realizar tareas de mantenimiento en Windows.
+                    Primero, se revisan los controladores desde el Administrador de dispositivos, y luego se verifican los programas instalados
+                    desde Configuración. También se consultan las propiedades del equipo, como procesador, RAM y tipo de sistema, usando opciones
+                    como Propiedades, dxdiag o msinfo32.
+                    Se revisan las características del disco duro y se aprende a desfragmentarlo desde la herramienta de optimización.
+                    Para el manejo de software, se explican métodos para desinstalar programas, ya sea desde Configuración o mediante appwiz.cpl.
+                    También se accede al Administrador de discos mediante diskmgmt.msc para gestionar particiones. Finalmente, se verifica la licencia
+                    de Windows con comandos slmgr y la de Office desde Word, además de consultar los usuarios del equipo desde Configuración o con
+                    el comando net user.</p>
+                <div style="text-align: center;">
+                    <img src="https://www.chuwi.com/public/upload/image/20230220/6789ecfa04ee3f05e06c3e664b38a7b6.jpg"
+                        alt="Descripción" width="400">
+                </div>
+                <a href="taller software.docx" download class="file-link">taller software.docx</a>
+            </div>
+        </div>
+        <div id="window-mesa_servicio" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; REPORT_TICKET.EXE</span>
+                <button class="window-close" data-window-id="window-mesa_servicio">X</button>
+            </div>
+            <div class="window-content">
+                <h3>  📞   MESA DE SERVICIO </h3>
+                <p>La Mesa de Servicio es el punto central donde los usuarios de una organización reportan
+                    incidentes, solicitudes y requerimientos relacionados con los servicios de tecnología. Su función
+                    principal es recibir, registrar, priorizar y dar solución a los problemas, garantizando continuidad
+                    operativa y una buena experiencia de servicio.</p>
+                <a href="INDEX.html" download class="file-link">index.html</a>
+            </div>
+        </div>
+
+        <div id="Juegos" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; RUN JUEGOS.EXE</span>
+                <button class="window-close" data-window-id="Juegos">X</button>
+            </div>
+            <div class="window-content">
+                <h3> 🎮 JUEGOS INTERACTIVOS </h3>
+                <p>
+                    Acceda a las pruebas interactivas de conocimiento
+                </p>
+
+            
+                <a href="JUEGO.html" class="file-link" target="_blank"> (JUEGO.html)</a>
+                
+                <a href="JUEGOS.html" class="file-link" target="_blank"> (JUEGOS.html)</a>
+
+              
+            </div>
+        </div>
+        <div id="window-logs" class="window">
+            <div class="window-header">
+                <span class="window-title">C:\&gt; VIEW ACCESS_LOGS.TXT</span>
+                <button class="window-close" data-window-id="window-logs">X</button>
+            </div>
+            <div class="window-content">
+                <h3> 📜   REGISTRO DE ACCESOS (ADMIN) </h3>
+                <p>Lista de usuarios que han iniciado sesión. Esta información se guarda solo durante la sesión actual del navegador.</p>
+                <ul id="log-list">
+                    </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // === DATOS GLOBALES Y DE SESIÓN (SIMULADOS) ===
+        const USERS = {
+            'admin': { password: '1234', role: 'Administrador' },
+            'usuario': { password: '0000', role: 'Usuario' }
+        };
+
+        // Almacena el rol del usuario actual
+        let session_role = null;
+
+        // Almacena un registro de acceso (para la simulación del Admin)
+        let access_logs = JSON.parse(localStorage.getItem('access_logs')) || [];
+
+        // ==========================================================
+        // === FUNCIONES DE PERSISTENCIA (CLAVE PARA EL ADMIN) ===
+        // ==========================================================
+
+        /**
+         * Carga el contenido de todas las ventanas desde localStorage.
+         */
+        function loadContentFromLocalStorage() {
+            const windows = document.querySelectorAll('.window');
+            windows.forEach(win => {
+                const windowId = win.id;
+                // Usamos un prefijo para no interferir con otros datos
+                const savedContent = localStorage.getItem(`portfolio_content_${windowId}`); 
+                const contentArea = win.querySelector('.window-content');
+
+                if (savedContent && contentArea) {
+                    contentArea.innerHTML = savedContent;
+                }
+            });
+        }
+
+        /**
+         * Guarda el contenido de una ventana específica en localStorage.
+         * Se llama automáticamente cada vez que el administrador edita un texto.
+         */
+        function saveContentToLocalStorage(windowId) {
+            const windowElement = document.getElementById(windowId);
+            if (!windowElement) return;
+
+            const contentArea = windowElement.querySelector('.window-content');
+            
+            // Solo guarda si el elemento es editable (rol de admin)
+            if (contentArea && contentArea.getAttribute('contentEditable') === 'true') {
+                localStorage.setItem(`portfolio_content_${windowId}`, contentArea.innerHTML);
+                // Opcional: Mostrar un mensaje de "Guardado" si desea feedback.
+            }
+        }
+
+
+        // ==========================================================
+        // === LÓGICA DE LOGIN, SESIÓN Y PERMISOS ===
+        // ==========================================================
+        
+        // Maneja el intento de inicio de sesión
+        function handleLogin() {
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+            const messageElement = document.getElementById('login-message');
+            const user = USERS[usernameInput];
+
+            messageElement.textContent = ''; 
+
+            if (user && user.password === passwordInput) {
+                // Éxito en el login
+                session_role = user.role;
+                
+                // 1. Guardar sesión y usuario en sessionStorage (persistencia)
+                sessionStorage.setItem('current_role', user.role); 
+                sessionStorage.setItem('current_user', usernameInput);
+                
+                // 2. Registrar el acceso y guardar en localStorage
+                const now = new Date().toLocaleString('es-CO');
+                access_logs.push(`[${now}] Usuario: ${usernameInput} - Rol: ${session_role}`);
+                localStorage.setItem('access_logs', JSON.stringify(access_logs));
+                
+                // 3. Ocultar login y mostrar escritorio
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('desktop-container').style.display = 'flex';
+                    
+                    // PASO CLAVE: Cargar contenido antes de aplicar permisos
+                    loadContentFromLocalStorage(); 
+
+                    // 4. Aplicar permisos y mostrar la ventana inicial
+                    applyPermissions();
+                    
+                    const inicioWindow = document.getElementById('window-inicio');
+                    if (inicioWindow) {
+                        inicioWindow.style.display = 'block';
+                        centerWindow(inicioWindow);
+                        bringToFront(inicioWindow);
+                    }
+                }, 500);
+
+            } else {
+                // Error de login
+                messageElement.textContent = 'ERROR: Credenciales incorrectas. Intente de nuevo.';
+            }
+        }
+
+        // Aplica las restricciones o permisos según el rol
+        function applyPermissions() {
+            document.getElementById('logs-link').style.display = 'none';
+            const allContentAreas = document.querySelectorAll('.window-content');
+
+            if (session_role === 'Administrador') {
+                document.getElementById('logs-link').style.display = 'block';
+
+                allContentAreas.forEach(content => {
+                    const windowId = content.closest('.window').id;
+                    
+                    // 1. Establecer como editable
+                    content.setAttribute('contentEditable', 'true');
+                    
+                    // 2. Añadir el listener para guardar automáticamente al escribir
+                    // Usamos una función anónima para poder pasar el ID
+                    content.oninput = () => saveContentToLocalStorage(windowId);
+                });
+                renderLogs();
+
+            } else if (session_role === 'Usuario') {
+                allContentAreas.forEach(content => {
+                    // Deshabilitar edición
+                    content.setAttribute('contentEditable', 'false');
+                    // Remover el evento oninput para el usuario normal
+                    content.oninput = null; 
+                });
+            }
+        }
+        
+        // Rellena la lista de registros de acceso
+        function renderLogs() {
+            const logList = document.getElementById('log-list');
+            logList.innerHTML = ''; 
+            access_logs.forEach(log => {
+                const li = document.createElement('li');
+                li.textContent = log;
+                logList.appendChild(li);
+            });
+        }
+        
+        // Verifica si hay una sesión guardada al cargar la página
+        function checkSessionAndLoad() {
+            const role = sessionStorage.getItem('current_role');
+            const user = sessionStorage.getItem('current_user');
+
+            if (role && user) {
+                // Si existe rol y usuario, salta el login
+                session_role = role;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('desktop-container').style.display = 'flex';
+                
+                // PASO CLAVE: Cargar el contenido guardado
+                loadContentFromLocalStorage();
+                
+                applyPermissions();
+
+                const inicioWindow = document.getElementById('window-inicio');
+                if (inicioWindow) {
+                    inicioWindow.style.display = 'block';
+                    centerWindow(inicioWindow);
+                    bringToFront(inicioWindow);
+                }
+            }
+        }
+        
+        // ==========================================================
+        // === FUNCIONES DE ESCRITORIO (DRAG & DROP, Z-INDEX) ===
+        // ==========================================================
+        
+        const windows = document.querySelectorAll('.window');
+        let zIndexCounter = 10;
+
+        function centerWindow(windowElement) {
+            windowElement.style.transform = 'translate(-50%, -50%)';
+            windowElement.style.top = '50%';
+            windowElement.style.left = '50%';
+        }
+        
+        function bringToFront(windowElement) {
+            windows.forEach(w => w.classList.remove('active'));
+            zIndexCounter++;
+            windowElement.style.zIndex = zIndexCounter;
+            windowElement.classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSessionAndLoad(); // <--- LLAMADA INICIAL CLAVE: Intenta restaurar la sesión
+
+            const openBtns = document.querySelectorAll('.open-window');
+            const closeBtns = document.querySelectorAll('.window-close');
+            
+            // 1. Manejo de la apertura de ventanas
+            openBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const windowId = btn.getAttribute('data-window-id');
+                    const targetWindow = document.getElementById(windowId);
+                    
+                    if (windowId === 'window-logs' && session_role !== 'Administrador') {
+                        alert('Acceso Denegado: Esta función es solo para Administradores.');
+                        return;
+                    }
+                    
+                    if (targetWindow) {
+                        if (windowId === 'window-logs') {
+                            renderLogs();
+                        }
+                        targetWindow.style.display = 'block';
+                        centerWindow(targetWindow);
+                        bringToFront(targetWindow);
+                    }
+                });
+            });
+
+            // 2. Manejo del cierre de ventanas
+            closeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const windowId = btn.getAttribute('data-window-id');
+                    const targetWindow = document.getElementById(windowId);
+                    if (targetWindow) {
+                        targetWindow.style.display = 'none';
+                    }
+                });
+            });
+
+            // 3. Manejo del foco (Click para traer al frente)
+            windows.forEach(win => {
+                win.addEventListener('mousedown', () => {
+                    bringToFront(win);
+                });
+            });
+
+            // 4. Manejo del arrastre de ventanas (Drag and Drop)
+            windows.forEach(win => {
+                const header = win.querySelector('.window-header');
+                let isDragging = false;
+                let offsetX, offsetY;
+
+                header.addEventListener('mousedown', (e) => {
+                    if (e.target.classList.contains('window-close') || e.target.classList.contains('window-title')) return;
+                    
+                    isDragging = true;
+                    offsetX = e.clientX - win.getBoundingClientRect().left;
+                    offsetY = e.clientY - win.getBoundingClientRect().top;
+                    
+                    win.style.transform = 'none';
+                    win.style.top = win.getBoundingClientRect().top + 'px';
+                    win.style.left = win.getBoundingClientRect().left + 'px';
+                    
+                    bringToFront(win);
+                    header.style.cursor = 'grabbing';
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    let newX = e.clientX - offsetX;
+                    let newY = e.clientY - offsetY;
+                    win.style.left = newX + 'px';
+                    win.style.top = newY + 'px';
+                });
+
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                    header.style.cursor = 'grab';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

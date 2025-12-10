@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz - Infraestructura TIC</title>
+  <style>
+    /* ==== DISEÑO ANIMADO Y LLAMATIVO ==== */
+    :root{--accent:#15e6c9;--danger:#ff5757;--card:rgba(0,0,0,0.55);--blur:rgba(255,255,255,0.12)}
+    body{
+      margin:0;
+      font-family:Poppins,Segoe UI,Arial;
+      height:100vh;
+      background:url('https://i.imgur.com/yaXk6dC.jpeg') center/cover fixed; /* FONDO GAMER */
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+    }
+
+    /* Capa difuminada para efecto gamer */
+    .overlay{
+      position:fixed;top:0;left:0;right:0;bottom:0;
+      backdrop-filter:blur(6px);
+      background:rgba(0,0,0,0.35);
+    }
+
+    .card{
+      position:relative;
+      width:920px;max-width:96%;
+      background:var(--card);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:15px;
+      padding:30px;
+      color:#fff;
+      box-shadow:0 10px 30px rgba(0,0,0,0.6);
+      text-align:center;
+      animation:fadeIn 1s ease-out;
+    }
+    @keyframes fadeIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+
+    .stats{
+      display:flex;justify-content:space-around;
+      margin-bottom:20px;
+      padding:10px 0;
+      border-bottom:1px solid var(--accent);
+    }
+    .stat-item{font-size:1.1em;font-weight:600;}
+    .stat-value{color:var(--accent);font-size:1.4em;margin-top:5px;}
+
+    #qText{font-size:1.6em;margin-bottom:30px;min-height:70px;display:flex;align-items:center;justify-content:center;}
+    #answers{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:20px;}
+    .answer{
+      padding:15px;
+      background:rgba(255,255,255,0.1);
+      color:#fff;
+      border:1px solid transparent;
+      border-radius:8px;
+      cursor:pointer;
+      transition:all 0.2s;
+      text-align:left;
+      font-size:1em;
+      font-weight:500;
+    }
+    .answer:hover:not(:disabled){background:var(--accent);color:#000;border:1px solid var(--accent);}
+    .answer:disabled{cursor:default;opacity:0.7;}
+
+    #explain{
+      background:rgba(21, 230, 201, 0.1);
+      padding:15px;
+      border-radius:8px;
+      margin-top:20px;
+      color:var(--accent);
+      text-align:left;
+    }
+    .hidden{display:none;}
+
+    .control-buttons button{
+      padding:12px 25px;
+      background:var(--accent);
+      color:#000;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:1em;
+      transition:background-color 0.2s;
+      margin:10px;
+    }
+    .control-buttons button:hover{background:#0fa892;}
+
+    /* ESTILO ESPECÍFICO DEL BOTÓN DE REGRESO */
+    #backBtn {
+        background-color: var(--danger); /* Rojo para destacar */
+        color: white;
+    }
+    #backBtn:hover {
+        background-color: #c0392b;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <h1><span style="color:var(--accent)">QUIZ</span> | MÓDULO DE INFRAESTRUCTURA</h1>
+    
+    <div class="stats">
+      <div class="stat-item">Pregunta: <span id="currentQ">1</span>/<span id="totalQ">5</span></div>
+      <div class="stat-item">Puntuación: <span class="stat-value" id="score">0</span></div>
+      <div class="stat-item">Respondidas: <span class="stat-value" id="answered">0</span></div>
+      <div class="stat-item">Tiempo restante: <span class="stat-value" id="timeLeft">--</span>s</div>
+    </div>
+    
+    <div class="control-buttons" style="margin-bottom: 20px;">
+        <button id="backBtn" onclick="goBack()">← REGRESAR AL PORTAFOLIO</button>
+    </div>
+    <div id="qText">Presiona "Empezar Quiz" para iniciar la prueba de conocimientos.</div>
+    <div id="answers"></div>
+    <div id="explain" class="hidden"></div>
+
+    <div class="control-buttons">
+      <button id="startBtn" onclick="startQuiz()">Empezar Quiz</button>
+      <button id="nextBtn" class="hidden" onclick="nextQuestion()">Siguiente Pregunta →</button>
+    </div>
+
+  </div>
+
+<script>
+    // === FUNCIÓN CLAVE PARA REGRESAR (CIERRA LA PESTAÑA) ===
+    function goBack() {
+        // Cierra la pestaña actual. Como el portafolio principal se abrió en otra pestaña 
+        // con target="_blank", la sesión debe permanecer activa en la ventana principal.
+        window.close();
+    }
+    // ===================================
+    
+    const questions = [
+        {
+            q: "¿Cuál es el sistema de archivos principal utilizado por defecto en las instalaciones modernas de Windows?",
+            options: ["FAT32", "ext4", "NTFS", "HFS+"],
+            a: 2,
+            explain: "NTFS (New Technology File System) es el sistema de archivos estándar de Windows, soportando archivos grandes y características de seguridad como permisos."
+        },
+        {
+            q: "¿Qué herramienta se utiliza comúnmente en el módulo para crear una unidad USB de arranque con múltiples archivos ISO?",
+            options: ["Rufus", "Ventoy", "Balena Etcher", "DiskPart"],
+            a: 1,
+            explain: "Ventoy permite crear una USB de arranque que puede contener múltiples archivos ISO sin necesidad de formatear cada vez."
+        },
+        {
+            q: "¿Cuál de estas leyes colombianas regula la protección de datos personales?",
+            options: ["Ley 1273 de 2009", "Ley 1581 de 2012", "Ley 30 de 1993", "Ley 100 de 1993"],
+            a: 1,
+            explain: "La Ley 1581 de 2012 es la Ley de Habeas Data, que establece el régimen general de protección de datos personales en Colombia."
+        },
+        {
+            q: "¿Qué tipo de software es un Sistema Operativo (Windows, Linux) según su función?",
+            options: ["Software de Aplicación", "Software de Programación", "Software de Sistema", "Software de Utilidad"],
+            a: 2,
+            explain: "El Software de Sistema es el encargado de controlar el hardware y gestionar los recursos para que otros programas puedan funcionar."
+        },
+        {
+            q: "¿Cuál es el requisito de RAM mínimo para instalar Windows 11 (64 bits)?",
+            options: ["1 GB", "2 GB", "4 GB", "8 GB"],
+            a: 2,
+            explain: "Windows 11 exige un mínimo de 4 GB de RAM, además de un procesador de 64 bits con 2 o más núcleos y 64 GB de almacenamiento."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = 0;
+    let timer;
+    const TOTAL_QUESTIONS = questions.length;
+    const TIME_PER_QUESTION = 15; // 15 segundos por pregunta
+
+    document.getElementById('totalQ').textContent = TOTAL_QUESTIONS;
+
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        answered = 0;
+        document.getElementById('score').textContent = score;
+        document.getElementById('answered').textContent = answered;
+        document.getElementById('startBtn').classList.add('hidden');
+        document.getElementById('explain').classList.add('hidden');
+        loadQuestion(currentQuestionIndex);
+        document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function loadQuestion(i) {
+        clearInterval(timer); // Limpiar cualquier temporizador anterior
+        if (i >= TOTAL_QUESTIONS) {
+            end();
+            return;
+        }
+        
+        const q = questions[i];
+        document.getElementById('currentQ').textContent = i + 1;
+        document.getElementById('qText').textContent = q.q;
+        document.getElementById('answers').innerHTML = '';
+        document.getElementById('explain').classList.add('hidden');
+        document.getElementById('nextBtn').disabled = true;
+
+        q.options.forEach((option, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer';
+            btn.textContent = option;
+            btn.onclick = () => checkAnswer(btn, idx, q);
+            document.getElementById('answers').appendChild(btn);
+        });
+
+        startTimer(TIME_PER_QUESTION);
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion(currentQuestionIndex);
+    }
+
+    function checkAnswer(btn, idx, q) {
+        clearInterval(timer);
+        document.getElementById('nextBtn').disabled = false;
+        
+        const buttons = [...document.querySelectorAll('.answer')];
+        buttons.forEach(b => b.disabled = true);
+
+        if (idx === q.a) {
+            score += 10;
+            btn.style.border = '3px solid #15e6c9';
+        } else {
+            btn.style.border = '3px solid #ff5757';
+            buttons[q.a].style.border = '3px solid #15e6c9';
+        }
+        
+        answered++;
+        document.getElementById('score').textContent = score;
+        document.getElementById('answered').textContent = answered;
+        
+        const ex = document.getElementById('explain');
+        ex.textContent = q.explain;
+        ex.classList.remove('hidden');
+    }
+
+    function startTimer(t) {
+        document.getElementById('timeLeft').textContent = t;
+        timer = setInterval(() => {
+            t--;
+            document.getElementById('timeLeft').textContent = t;
+            if (t <= 0) {
+                clearInterval(timer);
+                answered++;
+                document.getElementById('answered').textContent = answered;
+                
+                const ex = document.getElementById('explain');
+                // IMPORTANTE: Se usa currentQuestionIndex, no la variable 'i' que no existe en este scope.
+                ex.textContent = 'Tiempo agotado. ' + questions[currentQuestionIndex].explain;
+                ex.classList.remove('hidden');
+                
+                document.getElementById('nextBtn').disabled = false;
+                
+                [...document.querySelectorAll('.answer')].forEach((b, idx) => {
+                    b.disabled = true;
+                    if (idx === questions[currentQuestionIndex].a) {
+                        b.style.border = '3px solid #15e6c9';
+                    } else if (b.style.border !== '3px solid #ff5757') {
+                        if (idx === questions[currentQuestionIndex].a) {
+                             b.style.border = '3px solid #15e6c9';
+                        }
+                    }
+                });
+            }
+        }, 1000);
+    }
+
+    function end() {
+        document.getElementById('qText').textContent = 'Juego finalizado';
+        document.getElementById('answers').innerHTML = '';
+        
+        const ex = document.getElementById('explain');
+        ex.classList.remove('hidden');
+        ex.textContent = 'Puntuación final: ' + score + ' puntos. ¡Gracias por participar!';
+        
+        document.getElementById('nextBtn').classList.add('hidden');
+        document.getElementById('startBtn').classList.remove('hidden');
+        document.getElementById('startBtn').textContent = 'Jugar otra vez';
+    }
+</script>
+</body>
+</html>
